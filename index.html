@@ -13,10 +13,8 @@
 <script>
 /* 저장된 구매 상태를 첫 페인트 전에 반영해서 잠금 카드가 깜빡이지 않게 함 */
 try{
-  var u = localStorage.getItem('dh:unlock');
-  var p = sessionStorage.getItem('dh:preview');
-  if(/[?&]paid=1(&|$)/.test(location.search)){ localStorage.setItem('dh:unlock','1'); u='1'; }
-  if(u==='1'||p==='1'){ document.documentElement.classList.add('unlocked'); }
+  if(localStorage.getItem('dh:unlock')==='1'){ document.documentElement.classList.add('unlocked'); }
+  sessionStorage.removeItem('dh:preview');
 }catch(e){}
 </script>
 <style>
@@ -284,11 +282,6 @@ b,strong{font-weight:800}
   -webkit-mask-image:linear-gradient(#000 55%,transparent 100%);mask-image:linear-gradient(#000 55%,transparent 100%)}
 html.unlocked .lock-card{display:none}
 html.unlocked .paid-body .inner{filter:none;pointer-events:auto;user-select:auto;max-height:none;-webkit-mask-image:none;mask-image:none}
-html.preview body::after{
-  content:"제작자 미리보기 · 실제 구매 아님";position:fixed;left:50%;bottom:calc(10px + env(safe-area-inset-bottom));
-  transform:translateX(-50%);background:#111A22;color:#C9F45A;font-size:10.5px;font-weight:800;
-  padding:6px 12px;border-radius:999px;z-index:60;letter-spacing:.02em;white-space:nowrap;
-}
 
 /* tabs */
 .tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--surface2);padding:4px;border-radius:15px;margin-bottom:10px}
@@ -740,7 +733,7 @@ input[type=range]{width:100%;margin:9px 0 2px;accent-color:var(--brand);height:2
   <footer class="foot">
     <div class="fb">하루순수익 연구소</div>
     <p>계산 결과는 참고용이에요. 실제 세금은 국세청 홈택스 모의계산과 세무 상담으로 확인하세요. 기록은 서버로 보내지 않고 이 기기에만 저장됩니다.</p>
-    <p class="foot-meta">v1.0.0 · <span id="footWage">2026 최저시급 10,320원</span> 기준 · <button type="button" id="previewToggle">제작자 미리보기</button></p>
+    <p class="foot-meta">v1.0.0 · <span id="footWage">2026 최저시급 10,320원</span> 기준</p>
   </footer>
 </div>
 
@@ -756,13 +749,14 @@ input[type=range]{width:100%;margin:9px 0 2px;accent-color:var(--brand);height:2
 /* =========================================================
    CONFIG — 12/9 오픈 때 여기만 고치면 됩니다.
    PAYMENT_URL: 토스 링크페이 / 페이앱 / 래티스 등의 결제 링크
-   UNLOCK_CODE: 결제 후 안내할 코드 (지금은 테스트용 공통 코드)
+   UNLOCK_HASH: 구매 코드의 SHA-256 (SALT + 입력코드 대문자). 원문 코드는 소스에 없음.
    ========================================================= */
 var CONFIG = {
   PRICE: 4900,
   PRICE_ORIG: 9900,
   PAYMENT_URL: '',
-  UNLOCK_CODE: 'DELIVERY4900',
+  UNLOCK_SALT: 'nyang-delivery-2026:',
+  UNLOCK_HASH: 'ca262a9037ef9ae04d48f78c9e4fb1cde487988c01fbc3454b92e59ffe916a60',
   /* 최저임금 (고용노동부 고시) — 해가 바뀌면 기기 날짜에 맞춰 자동 적용 */
   MIN_WAGES: { 2025: 10030, 2026: 10320, 2027: 10700 },
   WEEKS_PER_MONTH: 4.345,   // 월 평균 주 수
@@ -967,22 +961,95 @@ function unlock(message){
   refreshUnlockUI();
   if (message) toast(message);
 }
+/* ---------- 구매 코드 확인 — 소금 + SHA-256 (코드 원문은 페이지에 없음) ---------- */
+function bytesToHex(buf){
+  var b = new Uint8Array(buf), s = '';
+  for (var i = 0; i < b.length; i++) s += ('0' + b[i].toString(16)).slice(-2);
+  return s;
+}
+/* crypto.subtle 이 없는 환경(비보안 컨텍스트)을 위한 SHA-256. UTF-8 문자열 → 16진수 */
+function sha256HexFallback(str){
+  function rrot(x, n){ return (x >>> n) | (x << (32 - n)); }
+  var K = [0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+    0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+    0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+    0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+    0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+    0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+    0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+    0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+  var H = [0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+  var bytes = [], i, c;
+  for (i = 0; i < str.length; i++){
+    c = str.charCodeAt(i);
+    if (c < 0x80) bytes.push(c);
+    else if (c < 0x800) bytes.push(0xc0 | (c >> 6), 0x80 | (c & 63));
+    else if (c < 0xd800 || c >= 0xe000) bytes.push(0xe0 | (c >> 12), 0x80 | ((c >> 6) & 63), 0x80 | (c & 63));
+    else { i++; c = 0x10000 + (((c & 0x3ff) << 10) | (str.charCodeAt(i) & 0x3ff));
+      bytes.push(0xf0 | (c >> 18), 0x80 | ((c >> 12) & 63), 0x80 | ((c >> 6) & 63), 0x80 | (c & 63)); }
+  }
+  var bitLen = bytes.length * 8;
+  bytes.push(0x80);
+  while (bytes.length % 64 !== 56) bytes.push(0);
+  bytes.push(0, 0, 0, 0, (bitLen >>> 24) & 255, (bitLen >>> 16) & 255, (bitLen >>> 8) & 255, bitLen & 255);
+  var w = new Array(64);
+  for (var off = 0; off < bytes.length; off += 64){
+    for (i = 0; i < 16; i++) w[i] = (bytes[off + i*4] << 24) | (bytes[off + i*4 + 1] << 16) | (bytes[off + i*4 + 2] << 8) | bytes[off + i*4 + 3];
+    for (i = 16; i < 64; i++){
+      var w15 = w[i-15], w2 = w[i-2];
+      var s0 = rrot(w15, 7) ^ rrot(w15, 18) ^ (w15 >>> 3);
+      var s1 = rrot(w2, 17) ^ rrot(w2, 19) ^ (w2 >>> 10);
+      w[i] = (w[i-16] + s0 + w[i-7] + s1) | 0;
+    }
+    var a = H[0], b = H[1], cc = H[2], d = H[3], e = H[4], f = H[5], g = H[6], h = H[7];
+    for (i = 0; i < 64; i++){
+      var S1 = rrot(e, 6) ^ rrot(e, 11) ^ rrot(e, 25);
+      var t1 = (h + S1 + ((e & f) ^ (~e & g)) + K[i] + w[i]) | 0;
+      var S0 = rrot(a, 2) ^ rrot(a, 13) ^ rrot(a, 22);
+      var t2 = (S0 + ((a & b) ^ (a & cc) ^ (b & cc))) | 0;
+      h = g; g = f; f = e; e = (d + t1) | 0; d = cc; cc = b; b = a; a = (t1 + t2) | 0;
+    }
+    H[0] = (H[0] + a) | 0; H[1] = (H[1] + b) | 0; H[2] = (H[2] + cc) | 0; H[3] = (H[3] + d) | 0;
+    H[4] = (H[4] + e) | 0; H[5] = (H[5] + f) | 0; H[6] = (H[6] + g) | 0; H[7] = (H[7] + h) | 0;
+  }
+  var out = '';
+  for (i = 0; i < 8; i++) out += ('00000000' + (H[i] >>> 0).toString(16)).slice(-8);
+  return out;
+}
+function sha256Hex(str){
+  try {
+    if (window.crypto && crypto.subtle && crypto.subtle.digest && window.TextEncoder) {
+      return crypto.subtle.digest('SHA-256', new TextEncoder().encode(str)).then(bytesToHex);
+    }
+  } catch(e){}
+  return Promise.resolve(sha256HexFallback(str));
+}
+function checkCode(code){
+  return sha256Hex(CONFIG.UNLOCK_SALT + code).then(function(h){
+    return h === CONFIG.UNLOCK_HASH;
+  }).catch(function(){ return false; });
+}
 function tryCode(raw){
   var code = String(raw || '').trim().toUpperCase();
   if (!code) { toast('코드를 입력해 주세요.'); return; }
-  if (code === CONFIG.UNLOCK_CODE.toUpperCase()) {
-    unlock('풀버전이 열렸어요! 🎉');
-    $('#codeWrap').classList.remove('on');
-    setTimeout(function(){
-      var el = $('#paidBody');
-      if (el && el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }, 120);
-  } else {
-    var wrap = $('#codeWrap');
-    wrap.classList.add('shake');
-    setTimeout(function(){ wrap.classList.remove('shake'); }, 340);
-    toast('코드가 맞지 않아요. 결제 안내를 확인해 주세요.');
-  }
+  var btn = $('#codeBtn');
+  if (btn) btn.disabled = true;
+  checkCode(code).then(function(ok){
+    if (btn) btn.disabled = false;
+    if (ok) {
+      unlock('풀버전이 열렸어요! 🎉');
+      $('#codeWrap').classList.remove('on');
+      setTimeout(function(){
+        var el = $('#paidBody');
+        if (el && el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 120);
+    } else {
+      var wrap = $('#codeWrap');
+      wrap.classList.add('shake');
+      setTimeout(function(){ wrap.classList.remove('shake'); }, 340);
+      toast('코드가 맞지 않아요. 결제 안내를 확인해 주세요.');
+    }
+  });
 }
 
 /* ---------- tabs ---------- */
@@ -1512,43 +1579,9 @@ $('#saveList').addEventListener('click', function(e){
   }
 });
 
-/* preview toggle */
-$('#previewToggle').addEventListener('click', function(){
-  var on = safeGet(sessionStorage, 'dh:preview') === '1';
-  if (on) {
-    safeDel(sessionStorage, 'dh:preview');
-    document.documentElement.classList.remove('preview');
-    if (safeGet(localStorage, 'dh:unlock') !== '1') document.documentElement.classList.remove('unlocked');
-    refreshUnlockUI();
-    toast('미리보기를 껐어요.');
-  } else {
-    safeSet(sessionStorage, 'dh:preview', '1');
-    document.documentElement.classList.add('preview');
-    document.documentElement.classList.add('unlocked');
-    refreshUnlockUI();
-    toast('제작자 미리보기 · 풀버전 화면을 확인하세요.');
-  }
-});
-
 /* ---------- init ---------- */
 (function init(){
-  /* 결제 콜백 / 코드 링크 */
-  var params;
-  try { params = new URLSearchParams(location.search); } catch(e){ params = null; }
-  if (params) {
-    if (params.get('paid') === '1') unlock(null);
-    var c = params.get('code');
-    if (c && String(c).trim().toUpperCase() === CONFIG.UNLOCK_CODE.toUpperCase()) unlock(null);
-    if (params.get('paid') === '1' || params.get('code')) {
-      try {
-        var u = new URL(location.href);
-        u.searchParams.delete('paid');
-        u.searchParams.delete('code');
-        history.replaceState(null, '', u.pathname + u.search + u.hash);
-      } catch(e){}
-    }
-  }
-  if (safeGet(sessionStorage, 'dh:preview') === '1') document.documentElement.classList.add('preview');
+  /* URL 파라미터로는 잠금을 열지 않는다 — ?paid=1, ?code=... 는 무시 */
 
   $('#ledDate').value = todayStr();
   $('#ledRate').value = '3.3';
@@ -1569,15 +1602,6 @@ $('#previewToggle').addEventListener('click', function(){
 
   var savedTab = safeGet(sessionStorage, TAB_KEY) || 'ledger';
   setTab(savedTab, false);
-
-  /* 외부 결제 페이지에서 돌아온 경우 안내 */
-  if (params && params.get('paid') === '1') {
-    toast('결제 확인 완료 · 풀버전이 열렸어요 🎉');
-    setTimeout(function(){
-      var el = $('#paidBody');
-      if (el && el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }, 400);
-  }
 })();
 
 })();
