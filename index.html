@@ -10,13 +10,6 @@
 <meta property="og:description" content="기름값·수수료 빼고 진짜 남은 돈과 진짜 시급을 3초 만에.">
 <meta property="og:type" content="website">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%230E7A5F'/%3E%3Cpath d='M8 22l5-5 3.5 3 6-7' stroke='%23fff' stroke-width='2.8' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-<script>
-/* 저장된 구매 상태를 첫 페인트 전에 반영해서 잠금 카드가 깜빡이지 않게 함 */
-try{
-  if(localStorage.getItem('dh:unlock')==='1'){ document.documentElement.classList.add('unlocked'); }
-  sessionStorage.removeItem('dh:preview');
-}catch(e){}
-</script>
 <style>
 :root{
   color-scheme: light dark;
@@ -217,34 +210,7 @@ b,strong{font-weight:800}
   border:1px solid var(--line);border-radius:999px;padding:5px 9px;
 }
 
-/* ---------- lock ---------- */
-.lock{margin-top:22px}
-.lock-card{
-  position:relative;overflow:hidden;border-radius:22px;padding:18px 17px 16px;
-  background:linear-gradient(165deg,var(--surface) 0%,var(--surface) 55%,var(--brandSoft) 140%);
-  border:1.5px solid rgba(14,122,95,.28);box-shadow:var(--shadow);
-}
-.lock-card::before{
-  content:"";position:absolute;right:-40px;top:-52px;width:150px;height:150px;border-radius:50%;
-  background:radial-gradient(circle,rgba(201,244,90,.35),transparent 70%);
-}
-.lock-badge{
-  display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:900;letter-spacing:.02em;
-  color:var(--brand);background:var(--brandSoft);border-radius:999px;padding:5px 10px;position:relative;
-}
-.lock-card h3{position:relative;margin:10px 0 2px;font-size:18px;line-height:1.35;letter-spacing:-.03em}
-.lock-card .sub{position:relative;margin:0;font-size:12.5px;color:var(--ink2);font-weight:600}
-.features{position:relative;list-style:none;margin:14px 0 0;padding:0;display:grid;gap:9px}
-.features li{display:flex;gap:9px;align-items:flex-start;font-size:12.5px;font-weight:700;color:var(--ink);line-height:1.4}
-.features .fi{
-  flex:0 0 auto;width:20px;height:20px;border-radius:7px;display:grid;place-items:center;
-  background:var(--brandSoft);color:var(--brand);font-size:11px;margin-top:1px;
-}
-.features small{display:block;font-size:11px;font-weight:600;color:var(--ink3);margin-top:2px}
-.price-row{position:relative;display:flex;align-items:baseline;gap:8px;margin:16px 0 10px}
-.price-row .now{font-size:23px;font-weight:900;letter-spacing:-.03em}
-.price-row .was{font-size:12.5px;color:var(--ink3);text-decoration:line-through;font-weight:700}
-.price-row .off{font-size:10.5px;font-weight:900;color:#fff;background:var(--danger);border-radius:6px;padding:3px 6px}
+/* ---------- buttons ---------- */
 .btn{
   display:flex;align-items:center;justify-content:center;gap:7px;width:100%;height:53px;
   border:0;border-radius:16px;cursor:pointer;text-decoration:none;
@@ -256,32 +222,16 @@ b,strong{font-weight:800}
 .btn:active{transform:translateY(1px)}
 .btn.ghost{background:var(--surface2);color:var(--ink);box-shadow:none;border:1px solid var(--line);font-size:14px;height:47px}
 .btn.small{height:44px;font-size:14px;border-radius:13px}
-.lock-sub{position:relative;margin:9px 0 0;font-size:11px;font-weight:600;color:var(--ink3);text-align:center;line-height:1.45}
 .linkbtn{
   border:0;background:none;color:var(--brand);font-size:12px;font-weight:800;
   text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:6px 0;
 }
-.code-wrap{position:relative;display:none;gap:7px;margin-top:8px}
-.code-wrap.on{display:flex}
-.code-wrap input{
-  flex:1;min-width:0;height:44px;border-radius:12px;border:1.5px solid var(--line);
-  background:var(--surface);padding:0 13px;font-size:14px;font-weight:800;outline:none;letter-spacing:.02em;
-}
-.code-wrap input:focus{border-color:var(--brand)}
-.code-wrap button{flex:0 0 auto;height:44px;padding:0 16px;border-radius:12px;border:0;background:var(--ink);color:var(--surface);font-weight:900;font-size:13.5px;cursor:pointer}
-.shake{animation:shake .3s ease}
-@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}55%{transform:translateX(5px)}80%{transform:translateX(-3px)}}
 
-/* ---------- paid ---------- */
-.paid{margin-top:26px}
-.paid-head{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;padding:0 2px;margin-bottom:10px}
-.paid-head h2{margin:3px 0 0;font-size:20px;letter-spacing:-.03em;font-weight:900}
-.paid-status{font-size:10.5px;font-weight:900;color:var(--brand);background:var(--brandSoft);border-radius:999px;padding:5px 9px;white-space:nowrap}
-.paid-body{transition:filter .2s ease}
-.paid-body .inner{filter:blur(6.5px);pointer-events:none;user-select:none;max-height:460px;overflow:hidden;
-  -webkit-mask-image:linear-gradient(#000 55%,transparent 100%);mask-image:linear-gradient(#000 55%,transparent 100%)}
-html.unlocked .lock-card{display:none}
-html.unlocked .paid-body .inner{filter:none;pointer-events:auto;user-select:auto;max-height:none;-webkit-mask-image:none;mask-image:none}
+/* ---------- tools (전부 무료) ---------- */
+.tools{margin-top:26px}
+.tools-head{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;padding:0 2px;margin-bottom:10px}
+.tools-head h2{margin:3px 0 0;font-size:20px;letter-spacing:-.03em;font-weight:900}
+.tools-free{font-size:10.5px;font-weight:900;color:var(--brand);background:var(--brandSoft);border-radius:999px;padding:5px 9px;white-space:nowrap}
 
 /* tabs */
 .tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--surface2);padding:4px;border-radius:15px;margin-bottom:10px}
@@ -405,10 +355,35 @@ input[type=range]{width:100%;margin:9px 0 2px;accent-color:var(--brand);height:2
 .foot .fb{font-size:12px;font-weight:900;letter-spacing:-.01em;color:var(--ink2)}
 .foot p{margin:6px auto 0;max-width:420px;font-size:10.5px;line-height:1.6;color:var(--ink3);font-weight:600}
 .foot-meta{margin-top:12px !important;font-size:10px !important}
-.foot-meta button{
-  border:0;background:none;color:var(--ink3);font-size:10px;font-weight:700;
-  text-decoration:underline;text-underline-offset:2px;cursor:pointer;padding:2px 3px;
+/* ---------- shop (쿠팡 파트너스 추천) ---------- */
+.shop{margin-top:30px;padding-top:2px}
+.shop-head{padding:0 2px}
+.shop-head h2{margin:4px 0 0;font-size:19px;line-height:1.32;letter-spacing:-.03em;font-weight:900}
+.shop-head p{margin:6px 0 0;font-size:12.5px;line-height:1.55;font-weight:600;color:var(--ink2)}
+.shop-grid{display:grid;gap:8px;margin-top:12px}
+.shop-card{
+  display:flex;align-items:center;gap:11px;min-width:0;
+  background:var(--surface);border:1px solid var(--line);border-radius:16px;
+  padding:12px 13px;text-decoration:none;color:var(--ink);
+  transition:transform .12s ease,border-color .12s ease;
 }
+.shop-card:active{transform:translateY(1px)}
+.shop-card[aria-disabled="true"]{opacity:.7}
+.shop-card.is-live{border-color:rgba(14,122,95,.38);box-shadow:0 10px 24px -22px rgba(14,122,95,.9)}
+.shop-ico{
+  flex:0 0 auto;width:40px;height:40px;border-radius:13px;display:grid;place-items:center;
+  font-size:19px;background:var(--brandSoft);
+}
+.shop-t{min-width:0}
+.shop-t b{display:block;font-size:13.5px;font-weight:900;letter-spacing:-.02em;line-height:1.35}
+.shop-t small{display:block;margin-top:2px;font-size:10.5px;font-weight:600;color:var(--ink3);line-height:1.4}
+.shop-go{
+  margin-left:auto;flex:0 0 auto;font-size:10.5px;font-weight:900;color:var(--brand);
+  background:var(--brandSoft);border-radius:999px;padding:5px 9px;white-space:nowrap;
+}
+.shop-card[aria-disabled="true"] .shop-go{color:var(--ink3);background:var(--surface2)}
+.shop-note{margin:10px 2px 0;font-size:10.5px;line-height:1.55;font-weight:600;color:var(--ink3)}
+@media (min-width:720px){.shop-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 
 /* toast */
 .toast{
@@ -435,9 +410,9 @@ input[type=range]{width:100%;margin:9px 0 2px;accent-color:var(--brand);height:2
   .stat4{grid-template-columns:repeat(4,1fr)}
   .hero h2{font-size:30px}
   .presets{flex-wrap:wrap;overflow:visible;margin-bottom:0;-webkit-mask-image:none;mask-image:none}
-  .lock{margin-top:26px}
-  .lock-card{max-width:720px;margin:0 auto}
-  .paid-head,.paid-body{max-width:920px;margin-left:auto;margin-right:auto}
+  .tools{margin-top:30px}
+  .tools-head,.tools-body{max-width:920px;margin-left:auto;margin-right:auto}
+  .shop{max-width:920px;margin-left:auto;margin-right:auto}
 }
 </style>
 </head>
@@ -560,46 +535,19 @@ input[type=range]{width:100%;margin:9px 0 2px;accent-color:var(--brand);height:2
     </div>
   </div>
 
-  <!-- ============ 잠금 카드 (유료 전환) ============ -->
-      <section class="lock" id="paid">
-        <div class="lock-card" id="lockCard">
-          <span class="lock-badge">🔒 풀버전</span>
-          <h3>오늘 계산으로 끝내지 말고,<br>1년치를 자동으로 쌓아두세요</h3>
-          <p class="sub">방금 나온 내 시급, 매일 10초만 기록하면 연말 정산표가 됩니다.</p>
-          <ul class="features">
-            <li><span class="fi">📒</span><div>1년치 자동 누적 정산 장부<small>매일 기록 → 월별 합계·평균 시급·그래프·CSV</small></div></li>
-            <li><span class="fi">🧾</span><div>5월 종합소득세 예상 세금 계산기<small>3.3% 원천징수 기준 환급/추가납부 + 영수증 체크리스트</small></div></li>
-            <li><span class="fi">💸</span><div>배달·자취 고정비 월 20만 원 절약 가이드<small>바로 실행하는 12가지 체크리스트</small></div></li>
-          </ul>
-          <div class="price-row">
-            <span class="now">4,900원</span>
-            <span class="was">9,900원</span>
-            <span class="off">오픈 특가</span>
-          </div>
-          <!-- 12/9 결제 링크: 아래 href에 토스/페이앱 주소를 그대로 넣으면 됩니다.
-               (CONFIG.PAYMENT_URL에도 같은 주소를 넣으면 자동 반영) -->
-          <a class="btn" id="buyBtn" href="" role="button">풀버전 열기 · 4,900원</a>
-          <p class="lock-sub" id="buyNote">12/9 결제가 열려요. 그전에 코드를 받으셨다면 아래에서 바로 열 수 있어요.</p>
-          <div style="text-align:center;position:relative">
-            <button class="linkbtn" type="button" id="codeToggle">구매 코드로 열기</button>
-          </div>
-          <div class="code-wrap" id="codeWrap">
-            <input id="codeInput" type="text" placeholder="구매 코드 입력" autocomplete="off" autocapitalize="characters" spellcheck="false">
-            <button type="button" id="codeBtn">확인</button>
-          </div>
-        </div>
-
-        <div class="paid-head" style="margin-top:22px">
+  <!-- ============ 무료 도구 (전부 무료 · 결제 없음) ============ -->
+      <section class="tools" id="tools">
+        <div class="tools-head">
           <div>
-            <span class="eyebrow">풀버전</span>
+            <span class="eyebrow">100% 무료</span>
             <h2>내 숫자로 바로 쓰는 도구</h2>
           </div>
-          <span class="paid-status" id="paidStatus">잠김</span>
+          <span class="tools-free">결제 없이</span>
         </div>
 
-        <div class="paid-body" id="paidBody">
-          <div class="inner" id="paidInner">
-            <div class="tabs" role="tablist" aria-label="풀버전 도구">
+        <div class="tools-body" id="toolsBody">
+          <div class="inner" id="toolsInner">
+            <div class="tabs" role="tablist" aria-label="무료 도구">
               <button role="tab" id="tab-ledger" aria-controls="panel-ledger" aria-selected="true"><span class="ti">📒</span>정산 장부</button>
               <button role="tab" id="tab-tax" aria-controls="panel-tax" aria-selected="false"><span class="ti">🧾</span>5월 세금</button>
               <button role="tab" id="tab-save" aria-controls="panel-save" aria-selected="false"><span class="ti">💸</span>고정비 절약</button>
@@ -730,6 +678,33 @@ input[type=range]{width:100%;margin:9px 0 2px;accent-color:var(--brand);height:2
         </div>
       </section>
 
+  <!-- ============ 추천 (쿠팡 파트너스) ============ -->
+      <section class="shop" id="shop" aria-labelledby="shopTitle">
+        <div class="shop-head">
+          <span class="eyebrow">추천</span>
+          <h2 id="shopTitle">💡 겨울 야간 배달 · 시급 방어 필수템</h2>
+          <p>한 시간 더 뛰어도 손발이 얼면 남는 게 없어요. 밤 배달에서 실제로 도움 되는 세 가지예요.</p>
+        </div>
+        <div class="shop-grid" id="shopGrid">
+          <a class="shop-card" data-shop="gloves" href="#" aria-disabled="true">
+            <span class="shop-ico" aria-hidden="true">🧤</span>
+            <span class="shop-t"><b>방한 라이딩 장갑</b><small>손끝 터치 · 방수 안감</small></span>
+            <span class="shop-go">준비 중</span>
+          </a>
+          <a class="shop-card" data-shop="toshi" href="#" aria-disabled="true">
+            <span class="shop-ico" aria-hidden="true">🔥</span>
+            <span class="shop-t"><b>열선 핸들 토시·커버</b><small>손 시림·곤조막이 한 번에</small></span>
+            <span class="shop-go">준비 중</span>
+          </a>
+          <a class="shop-card" data-shop="mount" href="#" aria-disabled="true">
+            <span class="shop-ico" aria-hidden="true">📱</span>
+            <span class="shop-t"><b>진동방지 맥세이프 거치대</b><small>요철길에도 폰이 안 돌아가요</small></span>
+            <span class="shop-go">준비 중</span>
+          </a>
+        </div>
+        <p class="shop-note">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다. 상품 가격·배송 정보는 쿠팡 기준이에요.</p>
+      </section>
+
   <footer class="foot">
     <div class="fb">하루순수익 연구소</div>
     <p>계산 결과는 참고용이에요. 실제 세금은 국세청 홈택스 모의계산과 세무 상담으로 확인하세요. 기록은 서버로 보내지 않고 이 기기에만 저장됩니다.</p>
@@ -747,16 +722,16 @@ input[type=range]{width:100%;margin:9px 0 2px;accent-color:var(--brand);height:2
 'use strict';
 
 /* =========================================================
-   CONFIG — 12/9 오픈 때 여기만 고치면 됩니다.
-   PAYMENT_URL: 토스 링크페이 / 페이앱 / 래티스 등의 결제 링크
-   UNLOCK_HASH: 구매 코드의 SHA-256 (SALT + 입력코드 대문자). 원문 코드는 소스에 없음.
+   CONFIG — 쿠팡 파트너스 링크만 넣으면 추천 카드가 바로 열립니다.
+   COUPANG_LINKS: partners.coupang.com 단축 URL을 그대로 넣으세요.
+   비어 있으면 카드가 '준비 중'으로 보이고 누르면 안내만 나옵니다.
    ========================================================= */
 var CONFIG = {
-  PRICE: 4900,
-  PRICE_ORIG: 9900,
-  PAYMENT_URL: '',
-  UNLOCK_SALT: 'nyang-delivery-2026:',
-  UNLOCK_HASH: 'ca262a9037ef9ae04d48f78c9e4fb1cde487988c01fbc3454b92e59ffe916a60',
+  COUPANG_LINKS: {
+    gloves: '',   // 🧤 방한 라이딩 장갑
+    toshi:  '',   // 🔥 열선 핸들 토시·커버
+    mount:  ''    // 📱 진동방지 맥세이프 거치대
+  },
   /* 최저임금 (고용노동부 고시) — 해가 바뀌면 기기 날짜에 맞춰 자동 적용 */
   MIN_WAGES: { 2025: 10030, 2026: 10320, 2027: 10700 },
   WEEKS_PER_MONTH: 4.345,   // 월 평균 주 수
@@ -938,118 +913,6 @@ function renderCalc(){
   $('#calcStatus').textContent = hasInput
     ? '오늘 순수익 ' + won(m.net) + ', 실제 시급 ' + won(m.hourly)
     : '값을 입력하면 순수익이 계산됩니다.';
-}
-
-/* ---------- unlock / payment ---------- */
-function isUnlocked(){ return document.documentElement.classList.contains('unlocked'); }
-function refreshUnlockUI(){
-  var unlocked = isUnlocked();
-  var inner = $('#paidInner');
-  if (unlocked) {
-    inner.removeAttribute('inert');
-    inner.removeAttribute('aria-hidden');
-    $('#paidStatus').textContent = '이용 가능';
-  } else {
-    inner.setAttribute('inert', '');
-    inner.setAttribute('aria-hidden', 'true');
-    $('#paidStatus').textContent = '잠김';
-  }
-}
-function unlock(message){
-  document.documentElement.classList.add('unlocked');
-  safeSet(localStorage, 'dh:unlock', '1');
-  refreshUnlockUI();
-  if (message) toast(message);
-}
-/* ---------- 구매 코드 확인 — 소금 + SHA-256 (코드 원문은 페이지에 없음) ---------- */
-function bytesToHex(buf){
-  var b = new Uint8Array(buf), s = '';
-  for (var i = 0; i < b.length; i++) s += ('0' + b[i].toString(16)).slice(-2);
-  return s;
-}
-/* crypto.subtle 이 없는 환경(비보안 컨텍스트)을 위한 SHA-256. UTF-8 문자열 → 16진수 */
-function sha256HexFallback(str){
-  function rrot(x, n){ return (x >>> n) | (x << (32 - n)); }
-  var K = [0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
-    0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
-    0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
-    0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
-    0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
-    0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
-    0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
-    0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
-  var H = [0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
-  var bytes = [], i, c;
-  for (i = 0; i < str.length; i++){
-    c = str.charCodeAt(i);
-    if (c < 0x80) bytes.push(c);
-    else if (c < 0x800) bytes.push(0xc0 | (c >> 6), 0x80 | (c & 63));
-    else if (c < 0xd800 || c >= 0xe000) bytes.push(0xe0 | (c >> 12), 0x80 | ((c >> 6) & 63), 0x80 | (c & 63));
-    else { i++; c = 0x10000 + (((c & 0x3ff) << 10) | (str.charCodeAt(i) & 0x3ff));
-      bytes.push(0xf0 | (c >> 18), 0x80 | ((c >> 12) & 63), 0x80 | ((c >> 6) & 63), 0x80 | (c & 63)); }
-  }
-  var bitLen = bytes.length * 8;
-  bytes.push(0x80);
-  while (bytes.length % 64 !== 56) bytes.push(0);
-  bytes.push(0, 0, 0, 0, (bitLen >>> 24) & 255, (bitLen >>> 16) & 255, (bitLen >>> 8) & 255, bitLen & 255);
-  var w = new Array(64);
-  for (var off = 0; off < bytes.length; off += 64){
-    for (i = 0; i < 16; i++) w[i] = (bytes[off + i*4] << 24) | (bytes[off + i*4 + 1] << 16) | (bytes[off + i*4 + 2] << 8) | bytes[off + i*4 + 3];
-    for (i = 16; i < 64; i++){
-      var w15 = w[i-15], w2 = w[i-2];
-      var s0 = rrot(w15, 7) ^ rrot(w15, 18) ^ (w15 >>> 3);
-      var s1 = rrot(w2, 17) ^ rrot(w2, 19) ^ (w2 >>> 10);
-      w[i] = (w[i-16] + s0 + w[i-7] + s1) | 0;
-    }
-    var a = H[0], b = H[1], cc = H[2], d = H[3], e = H[4], f = H[5], g = H[6], h = H[7];
-    for (i = 0; i < 64; i++){
-      var S1 = rrot(e, 6) ^ rrot(e, 11) ^ rrot(e, 25);
-      var t1 = (h + S1 + ((e & f) ^ (~e & g)) + K[i] + w[i]) | 0;
-      var S0 = rrot(a, 2) ^ rrot(a, 13) ^ rrot(a, 22);
-      var t2 = (S0 + ((a & b) ^ (a & cc) ^ (b & cc))) | 0;
-      h = g; g = f; f = e; e = (d + t1) | 0; d = cc; cc = b; b = a; a = (t1 + t2) | 0;
-    }
-    H[0] = (H[0] + a) | 0; H[1] = (H[1] + b) | 0; H[2] = (H[2] + cc) | 0; H[3] = (H[3] + d) | 0;
-    H[4] = (H[4] + e) | 0; H[5] = (H[5] + f) | 0; H[6] = (H[6] + g) | 0; H[7] = (H[7] + h) | 0;
-  }
-  var out = '';
-  for (i = 0; i < 8; i++) out += ('00000000' + (H[i] >>> 0).toString(16)).slice(-8);
-  return out;
-}
-function sha256Hex(str){
-  try {
-    if (window.crypto && crypto.subtle && crypto.subtle.digest && window.TextEncoder) {
-      return crypto.subtle.digest('SHA-256', new TextEncoder().encode(str)).then(bytesToHex);
-    }
-  } catch(e){}
-  return Promise.resolve(sha256HexFallback(str));
-}
-function checkCode(code){
-  return sha256Hex(CONFIG.UNLOCK_SALT + code).then(function(h){
-    return h === CONFIG.UNLOCK_HASH;
-  }).catch(function(){ return false; });
-}
-function tryCode(raw){
-  var code = String(raw || '').trim().toUpperCase();
-  if (!code) { toast('코드를 입력해 주세요.'); return; }
-  var btn = $('#codeBtn');
-  if (btn) btn.disabled = true;
-  checkCode(code).then(function(ok){
-    if (btn) btn.disabled = false;
-    if (ok) {
-      unlock('풀버전이 열렸어요! 🎉');
-      $('#codeWrap').classList.remove('on');
-      setTimeout(function(){
-        var el = $('#paidBody');
-        if (el && el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }, 120);
-    } else {
-      var wrap = $('#codeWrap');
-      wrap.classList.add('shake');
-      setTimeout(function(){ wrap.classList.remove('shake'); }, 340);
-      toast('코드가 맞지 않아요. 결제 안내를 확인해 주세요.');
-    }
-  });
 }
 
 /* ---------- tabs ---------- */
@@ -1470,31 +1333,34 @@ $('#shareBtn').addEventListener('click', function(){
   }
 });
 
-/* buy button */
-(function buyButton(){
-  var a = $('#buyBtn');
-  var url = (CONFIG.PAYMENT_URL || a.getAttribute('href') || '').trim();
-  if (url) {
-    a.setAttribute('href', url);
-    a.classList.add('is-live');
-  } else {
-    a.setAttribute('aria-disabled', 'true');
-    $('#buyNote').textContent = '지금은 코드로 열 수 있어요. 12/9에 카드·토스·카카오페이 결제가 열립니다.';
-  }
-  a.addEventListener('click', function(e){
-    if (!url) {
-      e.preventDefault();
-      toast('결제 링크는 12/9에 열려요. 코드가 있으면 아래에서 열 수 있어요.');
+/* 추천 카드 — CONFIG.COUPANG_LINKS 에 링크가 있으면 바로 연결, 없으면 '준비 중' */
+function wireShop(){
+  $$('#shopGrid .shop-card').forEach(function(a){
+    var key = a.getAttribute('data-shop') || '';
+    var url = String((CONFIG.COUPANG_LINKS && CONFIG.COUPANG_LINKS[key]) || '').trim();
+    var go = a.querySelector('.shop-go');
+    var live = /^https?:\/\//i.test(url);
+    if (live) {
+      a.setAttribute('href', url);
+      a.setAttribute('target', '_blank');
+      a.setAttribute('rel', 'noopener noreferrer sponsored');
+      a.removeAttribute('aria-disabled');
+      a.classList.add('is-live');
+      if (go) go.textContent = '쿠팡에서 보기 →';
+    } else {
+      a.setAttribute('href', '#');
+      a.setAttribute('aria-disabled', 'true');
+      if (go) go.textContent = '준비 중';
     }
+    a.addEventListener('click', function(e){
+      if (!live) {
+        e.preventDefault();
+        toast('쿠팡 파트너스 링크를 준비 중이에요. 곧 바로 살 수 있게 열어둘게요.');
+      }
+    });
   });
-})();
-
-$('#codeToggle').addEventListener('click', function(){
-  $('#codeWrap').classList.toggle('on');
-  if ($('#codeWrap').classList.contains('on')) $('#codeInput').focus();
-});
-$('#codeBtn').addEventListener('click', function(){ tryCode($('#codeInput').value); });
-$('#codeInput').addEventListener('keydown', function(e){ if (e.key === 'Enter') tryCode($('#codeInput').value); });
+}
+wireShop();
 
 /* tabs */
 ['ledger','tax','save'].forEach(function(t){
@@ -1581,8 +1447,6 @@ $('#saveList').addEventListener('click', function(e){
 
 /* ---------- init ---------- */
 (function init(){
-  /* URL 파라미터로는 잠금을 열지 않는다 — ?paid=1, ?code=... 는 무시 */
-
   $('#ledDate').value = todayStr();
   $('#ledRate').value = '3.3';
   $('#taxRev').value = fmt(30000000);
@@ -1594,7 +1458,6 @@ $('#saveList').addEventListener('click', function(e){
 
   paintCalcInputs();
   renderCalc();
-  refreshUnlockUI();
   renderLedger();
   renderTax();
   renderDocList();
