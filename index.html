@@ -385,6 +385,26 @@ input[type=range]{width:100%;margin:9px 0 2px;accent-color:var(--brand);height:2
 .shop-note{margin:10px 2px 0;font-size:10.5px;line-height:1.55;font-weight:600;color:var(--ink3)}
 @media (min-width:720px){.shop-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 
+/* ---------- 관련 서비스 이동 ---------- */
+.rel{margin-top:30px;padding:22px 2px 0;border-top:1px solid var(--line)}
+.rel-head h2{margin:4px 0 0;font-size:17px;line-height:1.32;letter-spacing:-.03em;font-weight:900}
+.rel-head p{margin:6px 0 0;font-size:12px;line-height:1.55;font-weight:600;color:var(--ink2)}
+.rel-grid{display:grid;gap:8px;margin-top:12px}
+.rel-card{
+  display:flex;align-items:center;gap:11px;min-width:0;
+  background:var(--surface);border:1px solid var(--line);border-radius:16px;
+  padding:12px 13px;text-decoration:none;color:var(--ink);
+  transition:transform .12s ease,border-color .12s ease;
+}
+.rel-card:hover{border-color:rgba(14,122,95,.45)}
+.rel-card:active{transform:translateY(1px)}
+.rel-ico{flex:0 0 auto;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-size:18px;background:var(--brandSoft)}
+.rel-t{min-width:0}
+.rel-t b{display:block;font-size:13.5px;font-weight:900;letter-spacing:-.02em;line-height:1.35}
+.rel-t small{display:block;margin-top:2px;font-size:10.5px;font-weight:600;color:var(--ink3);line-height:1.4}
+.rel-go{margin-left:auto;flex:0 0 auto;font-size:15px;font-weight:900;color:var(--brand)}
+@media (min-width:720px){.rel-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
 /* toast */
 .toast{
   position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));
@@ -704,6 +724,35 @@ input[type=range]{width:100%;margin:9px 0 2px;accent-color:var(--brand);height:2
         </div>
         <p class="shop-note">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다. 상품 가격·배송 정보는 쿠팡 기준이에요.</p>
       </section>
+
+  <nav class="rel" aria-labelledby="relTitle">
+    <div class="rel-head">
+      <h2 id="relTitle">계산 끝났으면, 여기서 이어서</h2>
+      <p>같은 연구소에서 만든 무료 페이지예요. 로그인 없이 바로 열립니다.</p>
+    </div>
+    <div class="rel-grid">
+      <a class="rel-card" href="https://dlqudrjs123456-hub.github.io/">
+        <span class="rel-ico" aria-hidden="true">🛵</span>
+        <span class="rel-t"><b>하루순수익 연구소 홈</b><small>배달·세금·보험·자취 실전 가이드 18편</small></span>
+        <span class="rel-go" aria-hidden="true">→</span>
+      </a>
+      <a class="rel-card" href="https://dlqudrjs123456-hub.github.io/nyang---tarot/">
+        <span class="rel-ico" aria-hidden="true">🐈</span>
+        <span class="rel-t"><b>오늘의 냥타로</b><small>고양이가 뽑아 주는 오늘의 카드 · 연애·일·마음</small></span>
+        <span class="rel-go" aria-hidden="true">→</span>
+      </a>
+      <a class="rel-card" href="https://dlqudrjs123456-hub.github.io/saju/">
+        <span class="rel-ico" aria-hidden="true">🔮</span>
+        <span class="rel-t"><b>무료 사주팔자 풀이</b><small>만세력 여덟 글자 · 2026년 재물·사업·연애운</small></span>
+        <span class="rel-go" aria-hidden="true">→</span>
+      </a>
+      <a class="rel-card" href="https://dlqudrjs123456-hub.github.io/game-deal/">
+        <span class="rel-ico" aria-hidden="true">🎮</span>
+        <span class="rel-t"><b>게임거래 시세 허브</b><small>메소·다이아·아데나 시세와 사기 방지 4단계</small></span>
+        <span class="rel-go" aria-hidden="true">→</span>
+      </a>
+    </div>
+  </nav>
 
   <footer class="foot">
     <div class="fb">하루순수익 연구소</div>
